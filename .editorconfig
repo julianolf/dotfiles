@@ -19,10 +19,6 @@ indent_size = 8
 indent_style = space
 indent_size = 4
 
-[*.lua]
-indent_style = space
-indent_size = 3
-
-[*.{rb,js,json,yaml,yml,toml,html,xml,css}]
+[*.{lua,rb,js,json,yaml,yml,toml,html,xml,css}]
 indent_style = space
 indent_size = 2
