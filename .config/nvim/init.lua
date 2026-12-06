@@ -111,6 +111,74 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end
 })
 
+-- DAP (DEBUG ADAPTER PROTOCOL)
+--
+-- Debugger setup runs only when a buffer with an available debugger is opened
+-- See `:h dap.txt`, `:h dap-widgets`
+vim.api.nvim_create_augroup("cfg.dap", { clear = true })
+
+-- General DAP config and keymaps, for every buffer with an available debugger
+vim.api.nvim_create_autocmd("FileType", {
+  group = "cfg.dap",
+  pattern = { "c", "cpp", "rust" },
+  callback = function(ev)
+    local dap = require("dap")
+    local widgets = require("dap.ui.widgets")
+
+    -- Debug adapters (`:DapShowLog`)
+    -- dap.set_log_level("TRACE")
+
+    -- Signs for breakpoints and current line (`:h dap-signs`)
+    vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticError" })
+    vim.fn.sign_define("DapBreakpointCondition", { text = "◆", texthl = "DiagnosticWarn" })
+    vim.fn.sign_define("DapBreakpointRejected", { text = "○", texthl = "DiagnosticHint" })
+    vim.fn.sign_define("DapLogPoint", { text = "◉", texthl = "DiagnosticInfo" })
+    vim.fn.sign_define("DapStopped", { text = "→", texthl = "DiagnosticOk", linehl = "Visual" })
+
+    -- Session control
+    vim.keymap.set("n", "<leader>dc", dap.continue, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dl", dap.run_last, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dt", dap.terminate, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>do", dap.step_over, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>di", dap.step_into, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dO", dap.step_out, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dC", dap.run_to_cursor, { buffer = ev.buf })
+
+    -- Breakpoints
+    vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dB", function()
+      dap.set_breakpoint(vim.fn.input("Condition: "))
+    end, { buffer = ev.buf })
+
+    -- Inspection with nvim-dap's built-in widgets
+    vim.keymap.set("n", "<leader>dr", dap.repl.toggle, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>dh", widgets.hover, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>ds", function()
+      widgets.sidebar(widgets.scopes).toggle()
+    end, { buffer = ev.buf })
+    vim.keymap.set("n", "<leader>df", function()
+      widgets.centered_float(widgets.frames)
+    end, { buffer = ev.buf })
+
+    -- Rust: debug the test function above the cursor
+    if ev.match == "rust" then
+      vim.keymap.set("n", "<leader>dT", require("dap-lldb").debug_test, { buffer = ev.buf })
+    end
+  end,
+})
+
+-- Debugger: CodeLLDB (https://github.com/vadimcn/codelldb)
+-- Languages: C, C++, Rust
+vim.api.nvim_create_autocmd("FileType", {
+  group = "cfg.dap",
+  pattern = { "c", "cpp", "rust" },
+  once = true,
+  callback = function()
+    local debugger = vim.fs.joinpath(vim.env.HOME, ".local/share/codelldb/adapter/codelldb")
+    require("dap-lldb").setup({ codelldb_path = debugger })
+  end,
+})
+
 -- LSP (LANGUAGE SERVER PROTOCOL)
 --
 -- See `:h lsp`
@@ -227,3 +295,9 @@ vim.lsp.enable("clangd")
 -- PLUGINS
 --
 -- See `:h :packadd`, `:h vim.pack`
+vim.pack.add({
+  { src = "https://codeberg.org/mfussenegger/nvim-dap", version = "master" },
+})
+
+-- nvim-dap-lldb: development mode, load straight from the local clone
+vim.opt.runtimepath:prepend(vim.fs.joinpath(vim.env.HOME, "codeberg/nvim-dap-lldb"))
