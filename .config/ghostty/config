@@ -4,4 +4,5 @@ keybind = super+d=new_split:down
 keybind = super+shift+d=new_split:right
 mouse-hide-while-typing = true
 shell-integration-features = sudo,no-cursor,ssh-terminfo,ssh-env
-theme = light:Rose Pine Dawn,dark:Rose Pine
+theme = Rose Pine
+unfocused-split-opacity = 1
