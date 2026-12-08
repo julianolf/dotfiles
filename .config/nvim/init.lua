@@ -15,6 +15,7 @@ vim.g.netrw_banner = 0
 -- See `:h :packadd`, `:h vim.pack`
 vim.pack.add({
   { src = "https://codeberg.org/mfussenegger/nvim-dap", version = "master" },
+  { src = "https://codeberg.org/mfussenegger/nvim-dap-python" },
 })
 
 -- Development mode: load straight from the local clone
